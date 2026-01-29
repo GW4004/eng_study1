@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LG English Pattern Drill (Modern UI)</title>
+    <style>
+        /* --- 기본 스타일 (Dark Mode) --- */
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .app-title {
+            text-align: center; font-size: 1.8rem; font-weight: 800; color: #ffffff;
+            margin-bottom: 5px; letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        .app-subtitle {
+            text-align: center; font-size: 0.9rem; color: #888; margin-top: -5px; margin-bottom: 10px;
+        }
+
+        /* --- 상단 메뉴 --- */
+        .top-menu { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            margin-bottom: 5px; 
+        }
+        
+        .menu-right { display: flex; gap: 8px; }
+
+        .btn-small {
+            font-size: 0.8rem; padding: 0 12px; background-color: #222;
+            border: 1px solid #444; border-radius: 15px; color: #aaa; cursor: pointer;
+            transition: all 0.2s; -webkit-appearance: none; display: flex; align-items: center; justify-content: center;
+            height: 34px; box-sizing: border-box;
+        }
+        .btn-small:hover { background-color: #444; color: #fff; }
+        .btn-small.btn-random-on { background-color: #3e2723 !important; border-color: #ff5722 !important; color: #ffab91 !important; }
+
+        /* 학습 카드 영역 */
+        .card {
+            background-color: #1e1e1e; padding: 25px; border-radius: 20px; border: 1px solid #333;
+            text-align: center; box-shadow: 0 15px 30px rgba(0,0,0,0.6); display: flex; flex-direction: column; gap: 15px;
+        }
+
+        /* 패턴 선택 드롭다운 */
+        .pattern-select {
+            width: 100%; padding: 12px; background-color: #121212; color: #4caf50;
+            border: 1px solid #444; border-radius: 10px; font-size: 16px; font-weight: bold;
+            margin-bottom: 5px; -webkit-appearance: none; outline: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%234caf50%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat; background-position: right .7em top 50%; background-size: .65em auto;
+        }
+
+        /* 박스 스타일 */
+        .study-box {
+            background-color: #2a2a2a; border: 1px solid #444; border-radius: 12px;
+            padding: 20px; min-height: 60px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; font-weight: bold; line-height: 1.4; word-break: keep-all; transition: all 0.3s;
+        }
+        .box-korean { color: #ffffff; border-color: #555; }
+        .box-english { color: #69f0ae; background-color: #1b2e24; cursor: pointer; }
+        .box-english.empty { color: #555; background-color: #222; border-style: dashed; }
+        .box-hint { color: #ffd54f; background-color: #2e2814; cursor: pointer; }
+        .box-hint.empty { color: #555; background-color: #222; border-style: dashed; }
+
+        /* 음성 인식 결과 메시지 박스 */
+        .msg-box {
+            font-size: 0.9rem; color: #888; min-height: 24px; margin-top: -5px;
+        }
+        .msg-success { color: #69f0ae; font-weight: bold; }
+        .msg-fail { color: #ff5252; }
+
+        /* --- 모던 버튼 스타일 (통일감 부여) --- */
+        .control-panel {
+            display: flex; flex-direction: column; gap: 10px; margin-top: 5px;
+        }
+        .btn-row { 
+            display: flex; gap: 10px; justify-content: center; width: 100%; 
+        }
+
+        button.main-btn {
+            flex: 1;
+            padding: 14px 0;
+            background-color: #333; /* 통일된 다크 그레이 배경 */
+            border: 1px solid #4a4a4a;
+            color: #eee;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            -webkit-appearance: none;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* 호버 효과: 살짝 밝아지며 위로 떠오름 */
+        button.main-btn:hover {
+            background-color: #424242;
+            border-color: #777;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            color: #fff;
+        }
+
+        /* 클릭 효과 */
+        button.main-btn:active {
+            transform: translateY(0);
+            background-color: #222;
+            box-shadow: none;
+        }
+
+        /* 말하기 중일 때만 튀게 (애니메이션) */
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(255, 82, 82, 0.7); border-color: #ff5252; }
+            70% { box-shadow: 0 0 0 10px rgba(255, 82, 82, 0); border-color: #ff5252; }
+            100% { box-shadow: 0 0 0 0 rgba(255, 82, 82, 0); border-color: #ff5252; }
+        }
+        .listening { 
+            animation: pulse-red 1.5s infinite; 
+            background-color: #3e1c1c !important; /* 어두운 붉은색 배경 */
+            color: #ff8a80 !important;
+            border-color: #ff5252 !important;
+        }
+
+        .footer-signature { text-align: center; font-style: italic; color: #555; font-size: 0.8rem; margin-top: 20px; font-family: serif; }
+
+        /* --- 모달 스타일 --- */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(3px); }
+        .modal-content { 
+            background-color: #1e1e1e; border-radius: 12px; width: 90%; max-width: 600px; 
+            height: 85vh; border: 1px solid #444; display: flex; flex-direction: column; padding: 0; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+        }
+        .modal-header { padding: 15px 20px; border-bottom: 1px solid #333; background-color: #252525; border-radius: 12px 12px 0 0; }
+        .modal-header h2 { margin: 0; font-size: 1.2rem; color: #fff; }
+        .modal-body { padding: 20px; overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+        .modal-footer { 
+            padding: 15px; border-top: 1px solid #333; background-color: #252525; 
+            border-radius: 0 0 12px 12px; display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .section { margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #333; }
+        input[type="text"], textarea { width: 100%; padding: 12px; margin: 5px 0 10px 0; background-color: #2c2c2c; border: 1px solid #444; color: #fff; border-radius: 6px; box-sizing: border-box; font-size: 16px; -webkit-appearance: none; outline: none; }
+        input[type="text"]:focus, textarea:focus { border-color: #666; background-color: #333; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+        th { background-color: #2c2c2c; color: #ccc; position: sticky; top: 0; z-index: 10; padding: 12px 10px; font-weight: 600; }
+        td { border-bottom: 1px solid #333; padding: 12px 10px; text-align: left; vertical-align: top; color: #ddd; }
+        tr:hover { background-color: #252525; }
+        
+        .btn-delete { background-color: #330000; border-color: #500; color: #f88; padding: 5px 10px; font-size: 0.8rem; cursor: pointer; border-radius: 4px; border: 1px solid; margin-left: 5px;}
+        .btn-edit { background-color: #003344; border-color: #005577; color: #88ccff; padding: 5px 10px; font-size: 0.8rem; cursor: pointer; border-radius: 4px; border: 1px solid; }
+        
+        .btn-download { background-color: #1b2e24; border-color: #2e7d32; color: #a5d6a7; width: 100%; margin-top: 5px; padding: 12px; cursor: pointer; border-radius: 6px; border: 1px solid; font-size: 16px; font-weight: bold;}
+        .btn-close { padding: 10px 20px; background-color: #444; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem;}
+        .search-bar { padding: 12px; width: 100%; box-sizing: border-box; background-color: #121212; border: 1px solid #444; color: #fff; margin-bottom: 10px; border-radius: 6px; font-size: 16px; outline: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="app-title">Learning English Patterns</div>
+        <div class="app-subtitle">LG Electronics Employee Edition</div>
+
+        <!-- 상단 메뉴 -->
+        <div class="top-menu">
+            <button class="btn-small" id="btnMode" onclick="toggleMode()">🔄 모드: 순서대로</button>
+            <div class="menu-right">
+                <button class="btn-small" onclick="openListModal()">📋 전체 목록</button>
+                <button class="btn-small" onclick="openManager()">⚙️ 데이터 관리</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <!-- 패턴 선택 -->
+            <select id="patternSelect" class="pattern-select" onchange="filterByPattern()">
+                <option value="all">📚 모든 패턴 학습하기 (All)</option>
+            </select>
+
+            <div class="study-box box-korean" id="boxKorean">한글 문장</div>
+            <div class="study-box box-english empty" id="boxEnglish" onclick="showAnswer()">(Click to show Answer)</div>
+            <div class="study-box box-hint empty" id="boxHint" onclick="showHint()">(Click to show Hint)</div>
+
+            <!-- 음성 인식 결과 메시지 -->
+            <div id="msgBox" class="msg-box"></div>
+
+            <!-- 버튼 그룹 (모던 UI) -->
+            <div class="control-panel">
+                <!-- 윗줄: 듣기, 말하기, 힌트 -->
+                <div class="btn-row">
+                    <button class="main-btn" onclick="speakEnglish()">🔊 듣기</button>
+                    <button id="btnMic" class="main-btn" onclick="checkVoice()">🎤 말하기</button>
+                    <button class="main-btn" onclick="showHint()">💡 힌트</button>
+                </div>
+                <!-- 아랫줄: 이전, 정답, 다음 -->
+                <div class="btn-row">
+                    <button class="main-btn" onclick="prevQuestion()">⬅️ 이전</button>
+                    <button class="main-btn" onclick="showAnswer()">✅ 정답</button>
+                    <button class="main-btn" onclick="nextQuestion()">➡️ 다음</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-signature">by No1.SEO</div>
+    </div>
+
+    <!-- 1. 전체 목록 모달 -->
+    <div id="listModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📋 전체 학습 목록</h2>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="searchInput" class="search-bar" placeholder="🔍 검색 (한글, 영어, 패턴)..." onkeyup="filterList()">
+                <table id="fullListTable">
+                    <thead>
+                        <tr><th style="width: 40%">한글</th><th style="width: 40%">영어</th><th style="width: 20%">패턴</th></tr>
+                    </thead>
+                    <tbody id="fullListBody"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer" style="justify-content: flex-end;">
+                <button class="btn-close" onclick="closeListModal()">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 데이터 관리 모달 -->
+    <div id="managerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ 학습 데이터 관리</h2>
+            </div>
+
+            <div class="modal-body">
+                <div class="section">
+                    <h3>1. 엑셀(CSV) 다운로드</h3>
+                    <button class="btn-download" onclick="downloadCSV()">📥 엑셀 템플릿/데이터 다운로드</button>
+                </div>
+                
+                <div class="section">
+                    <h3>2. 엑셀 데이터 붙여넣기 (보안 우회)</h3>
+                    <p style="font-size:0.8rem; color:#aaa; margin-bottom:5px; line-height:1.4;">
+                        1. 엑셀에서 <strong>[한글, 영어, 힌트]</strong> 순서로 데이터를 드래그하여 복사(Ctrl+C)하세요.<br>
+                        2. 아래 칸에 붙여넣기(Ctrl+V) 하고 버튼을 누르세요.
+                    </p>
+                    <textarea id="pasteInput" rows="5" placeholder="여기에 엑셀 내용을 붙여넣으세요...&#13;&#10;(예: 안녕하세요  Hello  Hi)"></textarea>
+                    <button class="main-btn" onclick="importFromPaste()" style="width:100%; margin-top:5px;">📥 데이터 적용하기</button>
+                </div>
+
+                <div class="section" id="inputSection">
+                    <h3>3. 직접 추가 / 수정</h3>
+                    <input type="text" id="newKorean" placeholder="한글 문장">
+                    <input type="text" id="newEnglish" placeholder="영어 문장 (정답)">
+                    <input type="text" id="newHint" placeholder="힌트 (예: Should I...)">
+                    <button class="main-btn" id="btnAddOrUpdate" onclick="addOrUpdateData()" style="width:100%">추가하기</button>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <h3>목록 관리 (<span id="dataCount">0</span>개)</h3>
+                    <button onclick="resetToDefault()" style="background-color: #004400; color:#afa; font-size:0.8rem; border:none; padding:8px; border-radius:4px;">🔄 초기화</button>
+                </div>
+                
+                <table id="dataTable">
+                    <!-- 데이터가 여기에 추가됨 -->
+                </table>
+            </div>
+
+            <div class="modal-footer">
+                <button onclick="clearAllData()" style="background-color: #330000; color:#faa; font-size:0.9rem; border:none; padding:10px; border-radius:4px;">🗑️ 전체 삭제</button>
+                <button class="btn-close" onclick="closeManager()">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 100개의 필수 영어 패턴 데이터 ---
+        const defaultData = [
+            // Pattern 1
+            { korean: "살을 좀 빼려고 노력 중이야.", english: "I'm trying to lose some weight.", hint: "I'm trying to..." },
+            { korean: "그녀에게 전화하려고 하는 중이야.", english: "I'm trying to call her.", hint: "I'm trying to..." },
+            { korean: "이 문제를 이해하려고 노력 중입니다.", english: "I'm trying to understand this problem.", hint: "I'm trying to..." },
+            { korean: "일정을 다시 잡으려고 하고 있어요.", english: "I'm trying to reschedule.", hint: "I'm trying to..." },
+            { korean: "집중하려고 노력 중이야.", english: "I'm trying to focus.", hint: "I'm trying to..." },
+            { korean: "돈을 좀 모으려고 노력 중이야.", english: "I'm trying to save some money.", hint: "I'm trying to..." },
+            { korean: "담배를 끊으려고 노력 중입니다.", english: "I'm trying to quit smoking.", hint: "I'm trying to..." },
+            { korean: "최선을 다하려고 노력 중이야.", english: "I'm trying to do my best.", hint: "I'm trying to..." },
+            { korean: "그를 설득하려고 노력 중이야.", english: "I'm trying to persuade him.", hint: "I'm trying to..." },
+            { korean: "새로운 직업을 찾으려고 노력 중이야.", english: "I'm trying to find a new job.", hint: "I'm trying to..." },
+            // Pattern 2
+            { korean: "이제 갈 시간이야.", english: "It's time to go.", hint: "It's time to..." },
+            { korean: "일어날 시간이야.", english: "It's time to wake up.", hint: "It's time to..." },
+            { korean: "결정을 내릴 시간입니다.", english: "It's time to make a decision.", hint: "It's time to..." },
+            { korean: "점심 먹을 시간이야.", english: "It's time to have lunch.", hint: "It's time to..." },
+            { korean: "작별 인사를 할 시간이야.", english: "It's time to say goodbye.", hint: "It's time to..." },
+            { korean: "회의를 시작할 시간입니다.", english: "It's time to start the meeting.", hint: "It's time to..." },
+            { korean: "휴식을 취할 시간이야.", english: "It's time to take a break.", hint: "It's time to..." },
+            { korean: "진실을 마주할 시간이야.", english: "It's time to face the truth.", hint: "It's time to..." },
+            { korean: "잠자리에 들 시간이야.", english: "It's time to go to bed.", hint: "It's time to..." },
+            { korean: "변화가 필요한 시간입니다.", english: "It's time to make a change.", hint: "It's time to..." },
+            // Pattern 3
+            { korean: "여기에 앉아도 될까요?", english: "Do you mind if I sit here?", hint: "Do you mind if I...?" },
+            { korean: "창문을 좀 열어도 될까요?", english: "Do you mind if I open the window?", hint: "Do you mind if I...?" },
+            { korean: "당신의 펜을 좀 빌려도 될까요?", english: "Do you mind if I borrow your pen?", hint: "Do you mind if I...?" },
+            { korean: "질문 하나 해도 될까요?", english: "Do you mind if I ask you a question?", hint: "Do you mind if I...?" },
+            { korean: "먼저 가도 될까요?", english: "Do you mind if I leave early?", hint: "Do you mind if I...?" },
+            { korean: "나중에 전화해도 될까요?", english: "Do you mind if I call you later?", hint: "Do you mind if I...?" },
+            { korean: "합석해도 될까요?", english: "Do you mind if I join you?", hint: "Do you mind if I...?" },
+            { korean: "사진을 찍어도 될까요?", english: "Do you mind if I take a picture?", hint: "Do you mind if I...?" },
+            { korean: "TV를 켜도 될까요?", english: "Do you mind if I turn on the TV?", hint: "Do you mind if I...?" },
+            { korean: "제안 하나 해도 될까요?", english: "Do you mind if I make a suggestion?", hint: "Do you mind if I...?" },
+            // Pattern 4
+            { korean: "전에는 담배를 피웠었어.", english: "I used to smoke.", hint: "I used to..." },
+            { korean: "전에는 서울에 살았었어.", english: "I used to live in Seoul.", hint: "I used to..." },
+            { korean: "전에는 그를 좋아했었어.", english: "I used to like him.", hint: "I used to..." },
+            { korean: "전에는 운동을 많이 했었어.", english: "I used to exercise a lot.", hint: "I used to..." },
+            { korean: "전에는 매운 음식을 잘 먹었어.", english: "I used to eat spicy food well.", hint: "I used to..." },
+            { korean: "우리는 꽤 친했었어.", english: "We used to be close.", hint: "We used to..." },
+            { korean: "전에는 안경을 썼었어.", english: "I used to wear glasses.", hint: "I used to..." },
+            { korean: "전에는 늦잠을 자곤 했어.", english: "I used to sleep in.", hint: "I used to..." },
+            { korean: "전에는 커피를 안 마셨어.", english: "I used to not drink coffee.", hint: "I used to..." },
+            { korean: "전에는 여기가 공원이었어.", english: "There used to be a park here.", hint: "There used to..." },
+            // Pattern 5
+            { korean: "서두르는 게 좋을 거야.", english: "You'd better hurry.", hint: "You'd better..." },
+            { korean: "의사를 보러 가는 게 좋겠어.", english: "You'd better see a doctor.", hint: "You'd better..." },
+            { korean: "조심하는 게 좋을 거야.", english: "You'd better be careful.", hint: "You'd better..." },
+            { korean: "지금 출발하는 게 좋겠어.", english: "You'd better leave now.", hint: "You'd better..." },
+            { korean: "우산을 챙기는 게 좋겠어.", english: "You'd better take an umbrella.", hint: "You'd better..." },
+            { korean: "그에게 사과하는 게 좋을 거야.", english: "You'd better apologize to him.", hint: "You'd better..." },
+            { korean: "다시 확인해보는 게 좋겠어.", english: "You'd better check it again.", hint: "You'd better..." },
+            { korean: "집에 있는 게 낫겠어.", english: "You'd better stay home.", hint: "You'd better..." },
+            { korean: "비밀로 하는 게 좋을 거야.", english: "You'd better keep it a secret.", hint: "You'd better..." },
+            { korean: "너무 무리하지 않는 게 좋겠어.", english: "You'd better not overdo it.", hint: "You'd better..." },
+            // Pattern 6
+            { korean: "점심 먹으러 가는 거 어때?", english: "How about going for lunch?", hint: "How about...?" },
+            { korean: "커피 한 잔 어때?", english: "How about a cup of coffee?", hint: "How about...?" },
+            { korean: "내일 만나는 거 어때?", english: "How about meeting tomorrow?", hint: "How about...?" },
+            { korean: "영화 보러 갈래?", english: "How about going to the movies?", hint: "How about...?" },
+            { korean: "산책하는 거 어때?", english: "How about taking a walk?", hint: "How about...?" },
+            { korean: "이건 어때?", english: "How about this one?", hint: "How about...?" },
+            { korean: "우리랑 같이 가는 거 어때?", english: "How about joining us?", hint: "How about...?" },
+            { korean: "피자 시켜 먹을까?", english: "How about ordering pizza?", hint: "How about...?" },
+            { korean: "잠시 쉬는 거 어때?", english: "How about taking a break?", hint: "How about...?" },
+            { korean: "다른 색깔은 어때?", english: "How about a different color?", hint: "How about...?" },
+            // Pattern 7
+            { korean: "당신을 다시 뵙기를 기대합니다.", english: "I'm looking forward to seeing you again.", hint: "I'm looking forward to..." },
+            { korean: "주말이 기대돼.", english: "I'm looking forward to the weekend.", hint: "I'm looking forward to..." },
+            { korean: "당신의 답장을 기다리겠습니다.", english: "I'm looking forward to hearing from you.", hint: "I'm looking forward to..." },
+            { korean: "휴가가 기대돼.", english: "I'm looking forward to my vacation.", hint: "I'm looking forward to..." },
+            { korean: "함께 일하게 되어 기대됩니다.", english: "I'm looking forward to working with you.", hint: "I'm looking forward to..." },
+            { korean: "파티가 기대돼.", english: "I'm looking forward to the party.", hint: "I'm looking forward to..." },
+            { korean: "결과가 기대됩니다.", english: "I'm looking forward to the results.", hint: "I'm looking forward to..." },
+            { korean: "새로운 집에 가는 게 기대돼.", english: "I'm looking forward to moving to my new house.", hint: "I'm looking forward to..." },
+            { korean: "저녁 식사가 기대돼.", english: "I'm looking forward to dinner.", hint: "I'm looking forward to..." },
+            { korean: "여행이 기대돼.", english: "I'm looking forward to the trip.", hint: "I'm looking forward to..." },
+            // Pattern 8
+            { korean: "문 잠그는 거 잊지 마.", english: "Make sure to lock the door.", hint: "Make sure to..." },
+            { korean: "도착하면 전화해.", english: "Make sure to call me when you arrive.", hint: "Make sure to..." },
+            { korean: "그거 다시 확인해.", english: "Make sure to double-check it.", hint: "Make sure to..." },
+            { korean: "약 먹는 거 잊지 마.", english: "Make sure to take your medicine.", hint: "Make sure to..." },
+            { korean: "일찍 와야 해.", english: "Make sure to come early.", hint: "Make sure to..." },
+            { korean: "파일 저장하는 거 잊지 마.", english: "Make sure to save the file.", hint: "Make sure to..." },
+            { korean: "안전벨트 매세요.", english: "Make sure to fasten your seatbelt.", hint: "Make sure to..." },
+            { korean: "우산 챙겨.", english: "Make sure to bring an umbrella.", hint: "Make sure to..." },
+            { korean: "불 끄는 거 잊지 마.", english: "Make sure to turn off the lights.", hint: "Make sure to..." },
+            { korean: "준비 철저히 해.", english: "Make sure to be ready.", hint: "Make sure to..." },
+            // Pattern 9
+            { korean: "지금 몇 시인지 알려줄래?", english: "Can you tell me what time it is?", hint: "Can you tell me...?" },
+            { korean: "역으로 가는 길 좀 알려주시겠어요?", english: "Can you tell me how to get to the station?", hint: "Can you tell me...?" },
+            { korean: "이게 무슨 뜻인지 알려줄래?", english: "Can you tell me what this means?", hint: "Can you tell me...?" },
+            { korean: "왜 늦었는지 말해줄래?", english: "Can you tell me why you are late?", hint: "Can you tell me...?" },
+            { korean: "내 전화번호 알아요?", english: "Can you tell me my phone number?", hint: "Can you tell me...?" },
+            { korean: "누가 담당자인지 알려주시겠어요?", english: "Can you tell me who is in charge?", hint: "Can you tell me...?" },
+            { korean: "비밀번호 좀 알려줄래?", english: "Can you tell me the password?", hint: "Can you tell me...?" },
+            { korean: "어디서 샀는지 알려줄래?", english: "Can you tell me where you bought it?", hint: "Can you tell me...?" },
+            { korean: "언제 끝나는지 알려줄래?", english: "Can you tell me when it finishes?", hint: "Can you tell me...?" },
+            { korean: "사실을 말해줄래?", english: "Can you tell me the truth?", hint: "Can you tell me...?" },
+            // Pattern 10
+            { korean: "문제 있나요?", english: "Is there any problem?", hint: "Is there any...?" },
+            { korean: "질문 있나요?", english: "Is there any question?", hint: "Is there any...?" },
+            { korean: "남은 음식 있나요?", english: "Is there any food left?", hint: "Is there any...?" },
+            { korean: "다른 방법이 있나요?", english: "Is there any other way?", hint: "Is there any...?" },
+            { korean: "좋은 소식 있나요?", english: "Is there any good news?", hint: "Is there any...?" },
+            { korean: "가능성이 있나요?", english: "Is there any possibility?", hint: "Is there any...?" },
+            { korean: "차이점이 있나요?", english: "Is there any difference?", hint: "Is there any...?" },
+            { korean: "빈 방 있나요?", english: "Is there any room available?", hint: "Is there any...?" },
+            { korean: "이유가 있나요?", english: "Is there any reason?", hint: "Is there any...?" },
+            { korean: "할인 있나요?", english: "Is there any discount?", hint: "Is there any...?" }
+        ];
+
+        let studyData = [];
+        let filteredData = []; 
+        let currentIndex = 0;
+        let isRandomMode = false; 
+        let editingIndex = -1; 
+
+        function init() {
+            const savedData = localStorage.getItem('lgEnglishData_v8');
+            if (savedData) {
+                try {
+                    studyData = JSON.parse(savedData);
+                } catch(e) {
+                    studyData = JSON.parse(JSON.stringify(defaultData));
+                }
+            } else {
+                studyData = JSON.parse(JSON.stringify(defaultData));
+            }
+            
+            filteredData = studyData;
+            populatePatternSelect();
+            loadQuestion();
+        }
+
+        function saveData() {
+            localStorage.setItem('lgEnglishData_v8', JSON.stringify(studyData));
+            filterByPattern();
+        }
+
+        function populatePatternSelect() {
+            const select = document.getElementById('patternSelect');
+            const currentSelection = select.value;
+            
+            while (select.options.length > 1) {
+                select.remove(1);
+            }
+
+            const patterns = [...new Set(studyData.map(item => item.hint).filter(h => h))];
+            patterns.sort();
+
+            patterns.forEach((pattern, index) => {
+                const option = document.createElement('option');
+                option.value = pattern;
+                const count = studyData.filter(item => item.hint === pattern).length;
+                option.text = `📂 Pattern ${String(index + 1).padStart(2, '0')} (${count}문장)`;
+                select.appendChild(option);
+            });
+
+            if (currentSelection !== 'all' && patterns.includes(currentSelection)) {
+                select.value = currentSelection;
+            } else {
+                select.value = 'all';
+            }
+        }
+
+        function filterByPattern() {
+            const select = document.getElementById('patternSelect');
+            const selectedPattern = select.value;
+
+            if (selectedPattern === 'all') {
+                filteredData = studyData;
+            } else {
+                filteredData = studyData.filter(item => item.hint === selectedPattern);
+            }
+
+            currentIndex = 0;
+            loadQuestion();
+        }
+
+        function toggleMode() {
+            isRandomMode = !isRandomMode;
+            const btn = document.getElementById('btnMode');
+            
+            if (isRandomMode) {
+                btn.innerText = "🔀 모드: 랜덤";
+                btn.classList.add('btn-random-on');
+            } else {
+                btn.innerText = "🔄 모드: 순서대로";
+                btn.classList.remove('btn-random-on');
+            }
+        }
+
+        function speakEnglish() {
+            if (!filteredData || filteredData.length === 0) return;
+            const current = filteredData[currentIndex];
+            const text = current.english;
+            if (!text) return;
+
+            if (!('speechSynthesis' in window)) {
+                alert("이 브라우저는 음성 재생을 지원하지 않습니다.");
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US'; 
+            utterance.rate = 1.0; 
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // --- 음성 인식 (STT) 기능 ---
+        function checkVoice() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert("이 브라우저는 음성 인식을 지원하지 않습니다. (Chrome, Edge 권장)");
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            
+            recognition.lang = 'en-US'; // 영어 인식
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            const btnMic = document.getElementById('btnMic');
+            const msgBox = document.getElementById('msgBox');
+
+            recognition.onstart = function() {
+                btnMic.classList.add('listening');
+                btnMic.innerText = "👂 듣는 중...";
+                msgBox.innerText = "말씀하세요...";
+                msgBox.className = "msg-box";
+            };
+
+            recognition.onend = function() {
+                btnMic.classList.remove('listening');
+                btnMic.innerText = "🎤 말하기";
+            };
+
+            recognition.onresult = function(event) {
+                const speechResult = event.results[0][0].transcript;
+                const current = filteredData[currentIndex];
+                const correctEnglish = current.english;
+
+                // 비교를 위해 소문자 변환 및 문장부호 제거
+                const normalize = (str) => str.toLowerCase().replace(/[.,?!']/g, "").trim();
+                
+                const userSpoke = normalize(speechResult);
+                const target = normalize(correctEnglish);
+
+                if (userSpoke === target) {
+                    msgBox.innerHTML = `"${speechResult}" <br><span class="msg-success">🎉 정답입니다! Excellent!</span>`;
+                    showAnswer(); // 정답 보여주기
+                    speakEnglish(); // 원어민 발음 들려주기
+                } else {
+                    msgBox.innerHTML = `"${speechResult}" <br><span class="msg-fail">🤔 다시 시도해보세요.</span>`;
+                }
+            };
+
+            recognition.onerror = function(event) {
+                btnMic.classList.remove('listening');
+                btnMic.innerText = "🎤 말하기";
+                msgBox.innerText = "오류가 발생했습니다: " + event.error;
+            };
+
+            recognition.start();
+        }
+
+        const boxKorean = document.getElementById('boxKorean');
+        const boxEnglish = document.getElementById('boxEnglish');
+        const boxHint = document.getElementById('boxHint');
+        const msgBox = document.getElementById('msgBox'); 
+
+        function loadQuestion() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+            if (!filteredData || filteredData.length === 0) {
+                boxKorean.innerText = "해당하는 데이터가 없습니다.";
+                boxEnglish.innerText = ""; boxHint.innerText = "";
+                return;
+            }
+            
+            if (currentIndex >= filteredData.length) currentIndex = 0;
+
+            const current = filteredData[currentIndex];
+            boxKorean.innerText = current.korean;
+            
+            boxEnglish.innerText = ""; 
+            boxEnglish.classList.add('empty');
+            
+            boxHint.innerText = ""; 
+            boxHint.classList.add('empty');
+
+            if(msgBox) msgBox.innerText = "";
+        }
+
+        function showAnswer() {
+            if (filteredData.length === 0) return;
+            const current = filteredData[currentIndex];
+            boxEnglish.innerText = current.english;
+            boxEnglish.classList.remove('empty');
+        }
+
+        function showHint() {
+            if (filteredData.length === 0) return;
+            const current = filteredData[currentIndex];
+            boxHint.innerText = current.hint;
+            boxHint.classList.remove('empty');
+        }
+
+        function nextQuestion() {
+            if (filteredData.length === 0) return;
+
+            if (isRandomMode) {
+                let newIndex = Math.floor(Math.random() * filteredData.length);
+                if (filteredData.length > 1 && newIndex === currentIndex) {
+                    while(newIndex === currentIndex) {
+                        newIndex = Math.floor(Math.random() * filteredData.length);
+                    }
+                }
+                currentIndex = newIndex;
+            } else {
+                currentIndex++;
+                if (currentIndex >= filteredData.length) currentIndex = 0;
+            }
+            loadQuestion();
+        }
+
+        // --- 이전 버튼 기능 ---
+        function prevQuestion() {
+            if (filteredData.length === 0) return;
+
+            currentIndex--;
+            if (currentIndex < 0) currentIndex = filteredData.length - 1;
+            
+            loadQuestion();
+        }
+
+        function openListModal() { document.getElementById('listModal').style.display = 'flex'; renderFullList(); }
+        function closeListModal() { document.getElementById('listModal').style.display = 'none'; }
+
+        function renderFullList() {
+            const tbody = document.getElementById('fullListBody');
+            tbody.innerHTML = "";
+            if (studyData.length === 0) { tbody.innerHTML = "<tr><td colspan='3' style='text-align:center;'>데이터가 없습니다.</td></tr>"; return; }
+            studyData.forEach((item) => {
+                tbody.innerHTML += `<tr><td style="color:#fff;">${item.korean}</td><td style="color:#4caf50;">${item.english}</td><td style="color:#ffc107; font-size:0.8rem;">${item.hint}</td></tr>`;
+            });
+        }
+
+        function filterList() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase();
+            const tbody = document.getElementById('fullListBody');
+            const tr = tbody.getElementsByTagName('tr');
+            for (let i = 0; i < tr.length; i++) {
+                const tds = tr[i].getElementsByTagName("td");
+                if (tds.length > 0) {
+                    const txt = (tds[0].textContent + tds[1].textContent + tds[2].textContent).toLowerCase();
+                    tr[i].style.display = txt.indexOf(filter) > -1 ? "" : "none";
+                }
+            }
+        }
+
+        function openManager() { 
+            document.getElementById('managerModal').style.display = 'flex'; 
+            renderDataTable(); 
+            editingIndex = -1;
+            document.getElementById('btnAddOrUpdate').innerText = "추가하기";
+            document.getElementById('btnAddOrUpdate').style.backgroundColor = "";
+            document.getElementById('newKorean').value = "";
+            document.getElementById('newEnglish').value = "";
+            document.getElementById('newHint').value = "";
+            document.getElementById('pasteInput').value = ""; 
+        }
+        function closeManager() { document.getElementById('managerModal').style.display = 'none'; }
+
+        function renderDataTable() {
+            const tbody = document.getElementById('dataTable');
+            document.getElementById('dataCount').innerText = studyData.length;
+            tbody.innerHTML = "";
+            studyData.forEach((item, index) => {
+                tbody.innerHTML += `<tr>
+                    <td><div style="font-size:0.8rem; color:#888;">${item.hint}</div>${item.korean}</td>
+                    <td style="text-align:right; min-width: 100px;">
+                        <button class="btn-edit" onclick="editItem(${index})">수정</button>
+                        <button class="btn-delete" onclick="deleteItem(${index})">삭제</button>
+                    </td>
+                </tr>`;
+            });
+        }
+
+        function editItem(index) {
+            const item = studyData[index];
+            document.getElementById('newKorean').value = item.korean;
+            document.getElementById('newEnglish').value = item.english;
+            document.getElementById('newHint').value = item.hint;
+
+            editingIndex = index;
+            const btn = document.getElementById('btnAddOrUpdate');
+            btn.innerText = "🔄 수정 완료";
+            btn.style.backgroundColor = "#004d40"; 
+            
+            document.getElementById('inputSection').scrollIntoView({behavior: 'smooth'});
+        }
+
+        function addOrUpdateData() {
+            const k = document.getElementById('newKorean').value;
+            const e = document.getElementById('newEnglish').value;
+            const h = document.getElementById('newHint').value;
+            if(!k || !e) { alert("한글과 영어는 필수입니다."); return; }
+
+            if (editingIndex > -1) {
+                studyData[editingIndex] = { korean: k, english: e, hint: h };
+                alert("수정되었습니다.");
+                editingIndex = -1;
+                const btn = document.getElementById('btnAddOrUpdate');
+                btn.innerText = "추가하기";
+                btn.style.backgroundColor = "";
+            } else {
+                studyData.push({ korean: k, english: e, hint: h });
+                alert("추가되었습니다.");
+            }
+            
+            saveData(); 
+            populatePatternSelect();
+            renderDataTable();
+            
+            document.getElementById('newKorean').value = ""; 
+            document.getElementById('newEnglish').value = ""; 
+            document.getElementById('newHint').value = "";
+        }
+
+        function deleteItem(index) {
+            if(confirm("삭제하시겠습니까?")) { 
+                studyData.splice(index, 1); 
+                saveData(); 
+                populatePatternSelect(); 
+                renderDataTable(); 
+                
+                if (editingIndex === index) {
+                    editingIndex = -1;
+                    document.getElementById('btnAddOrUpdate').innerText = "추가하기";
+                    document.getElementById('btnAddOrUpdate').style.backgroundColor = "";
+                    document.getElementById('newKorean').value = "";
+                    document.getElementById('newEnglish').value = "";
+                    document.getElementById('newHint').value = "";
+                }
+            }
+        }
+
+        function clearAllData() {
+            if(confirm("정말 모든 데이터를 삭제하시겠습니까?")) { studyData = []; saveData(); populatePatternSelect(); renderDataTable(); }
+        }
+
+        function resetToDefault() {
+            if(confirm("기본 100문장 데이터로 초기화 하시겠습니까?")) { studyData = JSON.parse(JSON.stringify(defaultData)); saveData(); populatePatternSelect(); renderDataTable(); }
+        }
+
+        function downloadCSV() {
+            if (studyData.length === 0) { alert("데이터가 없습니다."); return; }
+            let csvContent = "\uFEFF한글(Korean),영어(English),힌트(Hint/Pattern)\n";
+            studyData.forEach(row => {
+                csvContent += `"${(row.korean||'').replace(/"/g,'""')}","${(row.english||'').replace(/"/g,'""')}","${(row.hint||'').replace(/"/g,'""')}"\n`;
+            });
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `LG_English_Patterns_v8_${new Date().toISOString().slice(0,10).replace(/-/g,"")}.csv`;
+            document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        }
+
+        function importFromPaste() {
+            const rawText = document.getElementById('pasteInput').value;
+            if (!rawText.trim()) {
+                alert("내용을 붙여넣어 주세요.");
+                return;
+            }
+
+            try {
+                const lines = rawText.trim().split('\n');
+                const newData = [];
+
+                for (let i = 0; i < lines.length; i++) {
+                    const parts = lines[i].split('\t');
+                    
+                    if (parts.length >= 2) {
+                        const k = parts[0].trim();
+                        const e = parts[1].trim();
+                        const h = parts[2] ? parts[2].trim() : ""; 
+
+                        if (k === "한글" || k === "Korean" || k === "한글(Korean)") continue;
+
+                        if (k && e) {
+                            newData.push({ korean: k, english: e, hint: h });
+                        }
+                    }
+                }
+
+                if (newData.length > 0) {
+                    if (confirm(`${newData.length}개의 데이터를 인식했습니다. 기존 목록에 추가하시겠습니까?\n(취소를 누르면 기존 데이터를 덮어씁니다)`)) {
+                        studyData = studyData.concat(newData);
+                    } else {
+                        studyData = newData;
+                    }
+                    
+                    saveData();
+                    populatePatternSelect();
+                    renderDataTable();
+                    document.getElementById('pasteInput').value = ""; 
+                    alert("적용 완료!");
+                } else {
+                    alert("인식 가능한 데이터가 없습니다. 엑셀 형식을 확인해주세요.\n(A열:한글, B열:영어, C열:힌트)");
+                }
+
+            } catch (err) {
+                console.error(err);
+                alert("데이터 처리 중 오류가 발생했습니다.");
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
